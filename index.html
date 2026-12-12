@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Factory Guildmas Gingerbread Village</title>
+    <style>
+        :root {
+            --sky-top: #0c1445;
+            --sky-bottom: #1e3c72;
+            --snow-color: #ffffff;
+            --gingerbread-color: #8b4513;
+            --icing-color: #fdfdfd;
+            --window-glow: #ffcc33;
+            --window-dark: #2c3e50;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: linear-gradient(to bottom, var(--sky-top), var(--sky-bottom));
+            font-family: 'Georgia', serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: white;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5), 0 0 20px rgba(255, 0, 0, 0.5);
+            margin-top: 2rem;
+            z-index: 10;
+            font-size: 3rem;
+            text-align: center;
+        }
+
+        #village-container {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 60vh;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            padding-bottom: 50px;
+            z-index: 5;
+        }
+
+        .ground {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100px;
+            background: var(--snow-color);
+            border-top-left-radius: 50% 20px;
+            border-top-right-radius: 50% 20px;
+            box-shadow: 0 -5px 15px rgba(255, 255, 255, 0.3);
+        }
+
+        .house {
+            position: relative;
+            width: 150px;
+            height: 180px;
+            background-color: var(--gingerbread-color);
+            border: 4px solid var(--icing-color);
+            border-bottom: none;
+            cursor: pointer;
+            transition: transform 0.3s;
+            margin: 0 20px;
+        }
+
+        .house:hover {
+            transform: scale(1.05);
+        }
+
+        .roof {
+            position: absolute;
+            top: -85px;
+            left: -10px;
+            width: 0;
+            height: 0;
+            border-left: 85px solid transparent;
+            border-right: 85px solid transparent;
+            border-bottom: 85px solid var(--gingerbread-color);
+            z-index: 1;
+        }
+
+        .roof::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: -85px;
+            width: 170px;
+            height: 8px;
+            background: var(--icing-color);
+            border-radius: 10px;
+        }
+
+        .roof-icing {
+            position: absolute;
+            top: -75px;
+            left: -5px;
+            width: 0;
+            height: 0;
+            border-left: 75px solid transparent;
+            border-right: 75px solid transparent;
+            border-bottom: 75px solid rgba(255, 255, 255, 0.8);
+            pointer-events: none;
+        }
+
+        .window {
+            position: absolute;
+            width: 30px;
+            height: 35px;
+            background-color: var(--window-dark);
+            border: 3px solid var(--icing-color);
+            border-radius: 5px;
+            top: 40px;
+            transition: background-color 0.5s, box-shadow 0.5s;
+        }
+
+        .window.lit {
+            background-color: var(--window-glow);
+            box-shadow: 0 0 15px var(--window-glow);
+        }
+
+        .window-left { left: 25px; }
+        .window-right { right: 25px; }
+
+        .door {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 60px;
+            background-color: #5d2906;
+            border: 3px solid var(--icing-color);
+            border-bottom: none;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .door::after {
+            content: '';
+            position: absolute;
+            top: 30px;
+            right: 5px;
+            width: 6px;
+            height: 6px;
+            background: gold;
+            border-radius: 50%;
+        }
+
+        .candy {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            z-index: 2;
+        }
+
+        .gumdrop-red { background: #ff4d4d; box-shadow: 0 0 5px #ff4d4d; }
+        .gumdrop-green { background: #45a049; box-shadow: 0 0 5px #45a049; }
+        .gumdrop-blue { background: #2196f3; box-shadow: 0 0 5px #2196f3; }
+
+        /* Tree */
+        .tree {
+            position: relative;
+            width: 0;
+            height: 0;
+            border-left: 60px solid transparent;
+            border-right: 60px solid transparent;
+            border-bottom: 150px solid #1b4d3e;
+            margin-bottom: 30px;
+        }
+
+        .tree::before {
+            content: '★';
+            position: absolute;
+            top: -20px;
+            left: -12px;
+            color: gold;
+            font-size: 24px;
+            text-shadow: 0 0 10px gold;
+        }
+
+        .tree-layer-2 {
+            position: absolute;
+            top: 40px;
+            left: -75px;
+            border-left: 75px solid transparent;
+            border-right: 75px solid transparent;
+            border-bottom: 120px solid #1b4d3e;
+        }
+
+        .ornament {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: blink 2s infinite alternate;
+        }
+
+        @keyframes blink {
+            from { opacity: 0.5; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1.1); }
+        }
+
+        canvas#snow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .instruction {
+            position: absolute;
+            bottom: 20px;
+            color: #ddd;
+            font-size: 0.9rem;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <h1>Factory Guildmas</h1>
+    
+    <canvas id="snow"></canvas>
+
+    <div id="village-container">
+        <!-- House 1 -->
+        <div class="house" onclick="toggleLights(this)">
+            <div class="roof"></div>
+            <div class="roof-icing"></div>
+            <div class="window window-left lit"></div>
+            <div class="window window-right lit"></div>
+            <div class="door"></div>
+            <div class="candy gumdrop-red" style="top: -60px; left: 70px;"></div>
+            <div class="candy gumdrop-green" style="top: -40px; left: 30px;"></div>
+            <div class="candy gumdrop-blue" style="top: -40px; left: 110px;"></div>
+        </div>
+
+        <!-- Tree -->
+        <div class="tree">
+            <div class="ornament gumdrop-red" style="top: 60px; left: -10px;"></div>
+            <div class="ornament gumdrop-blue" style="top: 90px; left: 20px;"></div>
+            <div class="ornament gumdrop-green" style="top: 110px; left: -30px;"></div>
+        </div>
+
+        <!-- House 2 -->
+        <div class="house" onclick="toggleLights(this)" style="height: 220px; width: 180px;">
+            <div class="roof" style="border-left: 100px solid transparent; border-right: 100px solid transparent; left: -10px; top: -100px;"></div>
+            <div class="window window-left lit" style="top: 50px; left: 40px;"></div>
+            <div class="window window-right lit" style="top: 50px; right: 40px;"></div>
+            <div class="window lit" style="top: 110px; left: 40px;"></div>
+            <div class="window lit" style="top: 110px; right: 40px;"></div>
+            <div class="door"></div>
+        </div>
+
+        <!-- House 3 -->
+        <div class="house" onclick="toggleLights(this)">
+            <div class="roof"></div>
+            <div class="window window-left"></div>
+            <div class="window window-right"></div>
+            <div class="door"></div>
+            <div class="candy gumdrop-green" style="top: -50px; left: 60px;"></div>
+        </div>
+    </div>
+
+    <div class="ground"></div>
+    <div class="instruction">Click a house to toggle its lights!</div>
+
+    <script>
+        // Snow Animation
+        const canvas = document.getElementById('snow');
+        const ctx = canvas.getContext('2d');
+        let width, height, snowflakes;
+
+        function initSnow() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+            snowflakes = [];
+            for (let i = 0; i < 150; i++) {
+                snowflakes.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    opacity: Math.random(),
+                    speedX: Math.random() * 2 - 1,
+                    speedY: Math.random() * 1 + 1,
+                    radius: Math.random() * 3 + 1
+                });
+            }
+        }
+
+        function drawSnow() {
+            ctx.clearRect(0, 0, width, height);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            ctx.beginPath();
+            for (let flake of snowflakes) {
+                ctx.moveTo(flake.x, flake.y);
+                ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+                flake.y += flake.speedY;
+                flake.x += flake.speedX;
+                if (flake.y > height) flake.y = -5;
+                if (flake.x > width) flake.x = 0;
+                if (flake.x < 0) flake.x = width;
+            }
+            ctx.fill();
+            requestAnimationFrame(drawSnow);
+        }
+
+        window.addEventListener('resize', initSnow);
+        initSnow();
+        drawSnow();
+
+        // House Lights Interaction
+        function toggleLights(house) {
+            const windows = house.querySelectorAll('.window');
+            windows.forEach(win => {
+                win.classList.toggle('lit');
+            });
+        }
+    </script>
+</body>
+</html>
